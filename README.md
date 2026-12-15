@@ -1,53 +1,28 @@
-# Live Demo: https://purple-mountain-c545.rafay11hadi.workers.dev
-
-Click this link to use the deployed site and test it out!
-
 # cf_ai_chat_canvas
 
-A compact Cloudflare AI demo: a Worker orchestrates Workers AI (Llama 3.3) with a Durable Object for per-session memory. The static UI is served via asset binding, giving you a full-stack, stateful chat experience on Cloudflare edge.
+Chat app on Cloudflare. A Worker calls Llama 3.3 70B through Workers AI and keeps each session's history in a Durable Object.
 
-## What this shows
-- **LLM**: Workers AI `@cf/meta/llama-3.3-70b-instruct`
-- **Workflow/coordination**: Worker routes + Durable Object for stateful orchestration
-- **User input**: Chat UI (Pages-style assets) hitting `/api/chat`
-- **Memory/state**: Durable Object stores the running message log per session
+Live: https://purple-mountain-c545.rafay11hadi.workers.dev
 
-## Quick start
-1. Install dependencies
-   ```bash
-   npm install
-   ```
-2. Authenticate Wrangler (once per machine)
-   ```bash
-   npx wrangler login
-   ```
-3. Start the worker against Workers AI (remote model inference)
-   ```bash
-   npm run dev
-   ```
-   This serves the UI at the printed localhost URL and proxies model calls via your Cloudflare account.
+## Run
 
-<!-- Reverted local-only sharing instructions to restore earlier working setup. -->
+```sh
+npm install
+npx wrangler login
+npm run dev
+```
+
+Model calls go through your Cloudflare account even in dev. `npm run deploy` to ship it.
 
 ## API
-- `POST /api/session` → `{ sessionId }` to create a new chat session
-- `POST /api/chat` with `{ message, sessionId }` → model reply + updated history
-- `GET /api/history?sessionId=...` → retrieve stored turns for that session
 
-## Project layout
-- `src/worker.js` — Worker entry, routing, AI call, Durable Object logic
-- `public/index.html` — Chat UI served through Wrangler assets binding
-- `wrangler.toml` — bindings for Workers AI and Durable Object (includes migration tag)
-- `PROMPTS.md` — AI prompts used while building this repo
+- `POST /api/session` returns `{ sessionId }`
+- `POST /api/chat` with `{ message, sessionId }` returns the reply and history
+- `GET /api/history?sessionId=...` returns the stored turns
 
-## Deploy
-1. Ensure `wrangler.toml` has your desired `name`.
-2. Deploy:
-   ```bash
-   npm run deploy
-   ```
+## Files
 
-## Notes
-- The Worker uses a system prompt from `wrangler.toml` (`SYSTEM_PROMPT`). Adjust it to fit your use case.
-- Durable Object migrations are declared in `wrangler.toml` (`tag = "v1"`, `new_classes = ["SessionDO"]`). If you change the class name, bump the tag.
-
+- `src/worker.js`: routing, the AI call, and the `SessionDO` Durable Object
+- `public/index.html`: the chat UI
+- `wrangler.toml`: bindings, the system prompt (`SYSTEM_PROMPT`), and the DO migration. Bump the migration tag if you rename the class.
+- `PROMPTS.md`: prompts I used while building it
