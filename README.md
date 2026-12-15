@@ -1,28 +1,5 @@
 # cf_ai_chat_canvas
 
-Chat app on Cloudflare. A Worker calls Llama 3.3 70B through Workers AI and keeps each session's history in a Durable Object.
+A chatbot that lives entirely on Cloudflare. A Worker sends your messages to Llama 3.3 70B through Workers AI, and each chat session gets its own Durable Object to remember the conversation. You can try it at https://purple-mountain-c545.rafay11hadi.workers.dev.
 
-Live: https://purple-mountain-c545.rafay11hadi.workers.dev
-
-## Run
-
-```sh
-npm install
-npx wrangler login
-npm run dev
-```
-
-Model calls go through your Cloudflare account even in dev. `npm run deploy` to ship it.
-
-## API
-
-- `POST /api/session` returns `{ sessionId }`
-- `POST /api/chat` with `{ message, sessionId }` returns the reply and history
-- `GET /api/history?sessionId=...` returns the stored turns
-
-## Files
-
-- `src/worker.js`: routing, the AI call, and the `SessionDO` Durable Object
-- `public/index.html`: the chat UI
-- `wrangler.toml`: bindings, the system prompt (`SYSTEM_PROMPT`), and the DO migration. Bump the migration tag if you rename the class.
-- `PROMPTS.md`: prompts I used while building it
+To run it locally, do `npm install`, log in with `npx wrangler login`, then `npm run dev`. Even in dev the model calls go through your Cloudflare account. `npm run deploy` puts it live. Almost everything is in src/worker.js, and the system prompt lives in wrangler.toml if you want to give it a different personality.
